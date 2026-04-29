@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NoxOS Mobile</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+
+:root{
+  --bg:#06060c;
+  --s1:rgba(255,255,255,.06);
+  --s2:rgba(255,255,255,.1);
+  --s3:rgba(255,255,255,.15);
+  --bd:rgba(255,255,255,.1);
+  --txt:#f0f0f8;
+  --muted:rgba(240,240,248,.45);
+  --acc:#8b7cf8;
+  --acc2:#22d3ee;
+  --ok:#34d399;
+  --err:#f87171;
+  --glass:rgba(8,8,18,.88);
+  --phone-w:390px;
+  --phone-h:844px;
+}
+
+body{
+  font-family:'Syne',sans-serif;
+  background:#111118;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  overflow:hidden;
+}
+
+/* ── PHONE SHELL ── */
+#phone{
+  width:var(--phone-w);
+  height:var(--phone-h);
+  background:var(--bg);
+  border-radius:52px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.12),
+    0 0 0 2px rgba(0,0,0,.8),
+    0 40px 120px rgba(0,0,0,.9),
+    inset 0 1px 0 rgba(255,255,255,.15);
+}
+
+/* wallpaper */
+#phone::before{
+  content:'';
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse at 25% 35%,rgba(139,124,248,.25) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 65%,rgba(34,211,238,.15) 0%,transparent 50%),
+    radial-gradient(ellipse at 50% 90%,rgba(248,113,113,.1) 0%,transparent 40%),
+    linear-gradient(160deg,#080810 0%,#0c0c1a 60%,#060610 100%);
+}
+#phone::after{
+  content:'';
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+
+/* notch */
+#notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:126px;height:34px;
+  background:#06060c;
+  border-radius:0 0 22px 22px;
+  z-index:200;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.notch-dot{width:8px;height:8px;border-radius:50%;background:#1a1a28;}
+.notch-cam{width:12px;height:12px;border-radius:50%;background:#1a1a28;border:2px solid #0d0d1a;}
+
+/* status bar */
+#statusbar{
+  position:absolute;top:0;left:0;right:0;height:50px;z-index:150;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 28px 8px;
+  font-size:12px;font-weight:600;color:var(--txt);
+  font-family:'JetBrains Mono';
+}
+.sb-right{display:flex;gap:6px;align-items:center;}
+.sb-wifi{font-size:11px;}
+.sb-bat{
+  width:22px;height:12px;border:1.5px solid var(--txt);border-radius:3px;
+  position:relative;display:flex;align-items:center;padding:1.5px;
+}
+.sb-bat::after{
+  content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);
+  width:3px;height:6px;background:var(--txt);border-radius:0 2px 2px 0;
+}
+.sb-bat-fill{height:100%;width:85%;background:var(--ok);border-radius:2px;}
+
+/* ── SCREENS ── */
+.screen{
+  position:absolute;inset:0;z-index:1;
+  transition:opacity .4s,transform .4s;
+}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(.96);}
+
+/* ── LOCK SCREEN ── */
+#lock{background:transparent;display:flex;flex-direction:column;align-items:center;}
+.lock-time{
+  margin-top:90px;
+  font-size:86px;font-weight:800;
+  font-family:'JetBrains Mono';
+  color:#fff;line-height:1;
+  text-shadow:0 0 60px rgba(139,124,248,.4);
+  letter-spacing:-4px;
+}
+.lock-date{font-size:16px;color:rgba(255,255,255,.6);margin-top:8px;letter-spacing:.5px;}
+.lock-notif{
+  margin-top:40px;width:calc(100% - 48px);
+  background:rgba(255,255,255,.08);backdrop-filter:blur(20px);
+  border:1px solid var(--bd);border-radius:20px;
+  padding:14px 18px;display:flex;align-items:center;gap:12px;
+}
+.ln-icon{font-size:20px;}
+.ln-app{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+.ln-text{font-size:14px;color:var(--txt);margin-top:2px;}
+.lock-hint{
+  margin-top:auto;margin-bottom:40px;
+  font-size:13px;color:rgba(255,255,255,.35);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.swipe-arrow{font-size:20px;animation:float 1.8s ease infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* ── HOME SCREEN ── */
+#home{padding-top:56px;}
+.home-greeting{
+  padding:20px 28px 0;
+  font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.3px;
+}
+.home-greeting strong{color:var(--txt);}
+
+/* app grid */
+.app-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:20px;padding:24px 20px;
+}
+.app-item{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  cursor:pointer;
+}
+.app-item:active .ai-wrap{transform:scale(.9);}
+.ai-wrap{
+  width:62px;height:62px;border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  border:1px solid var(--bd);
+  transition:transform .12s;
+  position:relative;
+}
+.ai-label{font-size:11px;color:var(--txt);font-weight:500;text-align:center;}
+.ai-badge{
+  position:absolute;top:-4px;right:-4px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--err);color:#fff;
+  font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--bg);
+}
+
+/* dock */
+#dock{
+  position:absolute;bottom:24px;left:24px;right:24px;
+  background:rgba(255,255,255,.07);backdrop-filter:blur(30px);
+  border:1px solid var(--bd);border-radius:28px;
+  padding:14px 20px;
+  display:flex;justify-content:space-around;align-items:center;
+  z-index:10;
+}
+.dock-item{
+  width:56px;height:56px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;cursor:pointer;
+  border:1px solid var(--bd);
+  transition:transform .12s;
+}
+.dock-item:active{transform:scale(.88);}
+
+/* ── CALCULATOR SCREEN ── */
+#calc-screen{
+  display:flex;flex-direction:column;
+  background:var(--glass);
+}
+
+.app-topbar{
+  display:flex;align-items:center;padding:56px 20px 12px;
+  gap:12px;flex-shrink:0;
+}
+.back-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--s1);border:1px solid var(--bd);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:16px;
+  transition:background .1s;
+}
+.back-btn:active{background:var(--s3);}
+.app-topbar-title{font-size:16px;font-weight:600;color:var(--txt);}
+
+.calc-display{
+  padding:8px 24px 20px;text-align:right;flex-shrink:0;
+}
+.calc-hist{font-size:13px;color:var(--muted);min-height:20px;font-family:'JetBrains Mono';}
+.calc-num{
+  font-size:64px;font-weight:300;
+  font-family:'JetBrains Mono';
+  letter-spacing:-3px;color:var(--txt);
+  transition:font-size .1s;
+  line-height:1.1;
+}
+
+.calc-keys{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--bd);
+  flex:1;
+}
+.ck{
+  background:rgba(12,12,24,.9);
+  border:none;color:var(--txt);
+  font-family:'Syne';font-size:26px;font-weight:400;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+  transition:background .08s;
+  touch-action:manipulation;
+}
+.ck:active{background:rgba(255,255,255,.15);}
+.ck.op{color:var(--acc2);font-size:22px;}
+.ck.fn{background:rgba(255,255,255,.04);color:var(--acc);font-size:20px;}
+.ck.fn:active{background:rgba(139,124,248,.2);}
+.ck.eq{
+  background:rgba(139,124,248,.35);color:#fff;font-weight:700;
+  transition:background .1s,box-shadow .3s;
+}
+.ck.eq:active{background:rgba(139,124,248,.55);}
+.ck.eq.holding{
+  background:rgba(34,211,238,.35) !important;
+  animation:pulseBtn .35s ease infinite alternate;
+}
+@keyframes pulseBtn{
+  from{box-shadow:0 0 0 rgba(34,211,238,.4);}
+  to{box-shadow:0 0 30px rgba(34,211,238,.6);}
+}
+
+/* hold ring for = */
+.ck.eq .hring{
+  position:absolute;inset:0;pointer-events:none;
+}
+.ck.eq .hring svg{width:100%;height:100%;}
+.ck.eq .hring circle{
+  fill:none;stroke:rgba(34,211,238,.8);stroke-width:4;
+  stroke-linecap:round;
+  transform-origin:center;transform:rotate(-90deg);
+  stroke-dasharray:300;stroke-dashoffset:300;
+  transition:stroke-dashoffset 1.5s linear;
+}
+.ck.eq.holding .hring circle{stroke-dashoffset:0;}
+
+/* ── SECRET MESSENGER ── */
+#msg-screen{
+  display:flex;flex-direction:column;
+  background:var(--glass);
+}
+
+.msg-topbar{
+  padding:56px 20px 12px;
+  border-bottom:1px solid var(--bd);
+  display:flex;align-items:center;gap:12px;flex-shrink:0;
+}
+.msg-av{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(139,124,248,.5),rgba(34,211,238,.3));
+  border:1px solid rgba(139,124,248,.4);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  flex-shrink:0;
+}
+.msg-av-info .mname{font-size:15px;font-weight:700;}
+.msg-av-info .mstatus{font-size:11px;color:var(--ok);}
+.msg-enc{
+  margin-left:auto;font-size:10px;
+  padding:3px 9px;border-radius:20px;
+  background:rgba(34,211,238,.08);color:var(--acc2);
+  border:1px solid rgba(34,211,238,.2);
+  display:flex;align-items:center;gap:4px;flex-shrink:0;
+  font-family:'JetBrains Mono';
+}
+
+.msg-list{
+  flex:1;overflow-y:auto;padding:16px 16px 8px;
+  display:flex;flex-direction:column;gap:8px;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+}
+.msg-list::-webkit-scrollbar{display:none;}
+
+.bubble{
+  max-width:78%;padding:11px 15px;
+  border-radius:20px;font-size:15px;line-height:1.5;
+  animation:bubblePop .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bubblePop{
+  from{opacity:0;transform:scale(.8) translateY(8px);}
+  to{opacity:1;transform:scale(1) translateY(0);}
+}
+.bubble.sent{
+  align-self:flex-end;
+  background:linear-gradient(135deg,rgba(139,124,248,.55),rgba(139,124,248,.35));
+  border:1px solid rgba(139,124,248,.3);
+  border-bottom-right-radius:5px;
+}
+.bubble.recv{
+  align-self:flex-start;
+  background:var(--s2);
+  border:1px solid var(--bd);
+  border-bottom-left-radius:5px;
+}
+.btime{font-size:10px;color:var(--muted);text-align:right;margin-top:4px;}
+
+.typing{
+  align-self:flex-start;display:none;
+  gap:4px;padding:13px 17px;
+  background:var(--s2);border:1px solid var(--bd);
+  border-radius:20px;border-bottom-left-radius:5px;
+}
+.typing.show{display:flex;}
+.typing span{
+  width:6px;height:6px;border-radius:50%;background:var(--muted);
+  animation:tdot 1.2s ease infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-7px);}}
+
+.msg-bar{
+  display:flex;gap:10px;padding:10px 14px 28px;
+  border-top:1px solid var(--bd);flex-shrink:0;
+}
+.msg-in{
+  flex:1;background:var(--s1);border:1px solid var(--bd);
+  border-radius:26px;padding:12px 18px;
+  color:var(--txt);font-family:'Syne';font-size:15px;
+  outline:none;
+  -webkit-user-select:text;user-select:text;
+  transition:border-color .2s;
+}
+.msg-in:focus{border-color:rgba(139,124,248,.5);}
+.msg-in::placeholder{color:var(--muted);}
+.msg-snd{
+  width:46px;height:46px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--acc),rgba(139,124,248,.6));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;
+  transition:transform .15s;
+  margin-top:auto;
+}
+.msg-snd:active{transform:scale(.88);}
+
+/* ── UNLOCK OVERLAY ── */
+#unlock{
+  position:absolute;inset:0;z-index:900;
+  background:rgba(6,6,12,.96);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;
+  opacity:0;pointer-events:none;
+  transition:opacity .35s;
+}
+#unlock.show{opacity:1;pointer-events:all;}
+.ul-icon{font-size:52px;animation:ulPop .5s ease;}
+@keyframes ulPop{from{transform:scale(.4) rotate(-20deg);opacity:0;}to{transform:scale(1) rotate(0);opacity:1;}}
+.ul-txt{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--acc2);font-weight:600;}
+.ul-bar{width:180px;height:2px;background:var(--bd);border-radius:2px;overflow:hidden;}
+.ul-prog{height:100%;width:0;background:var(--acc2);transition:width 1.5s linear;border-radius:2px;}
+
+/* ── NOTIFICATION TOAST ── */
+#toast{
+  position:absolute;top:60px;left:16px;right:16px;z-index:800;
+  background:rgba(10,10,20,.95);border:1px solid var(--bd);
+  backdrop-filter:blur(24px);border-radius:18px;
+  padding:12px 16px;display:flex;gap:12px;align-items:center;
+  transform:translateY(-120%);opacity:0;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;
+  box-shadow:0 8px 40px rgba(0,0,0,.6);
+}
+#toast.show{transform:translateY(0);opacity:1;}
+.t-icon{font-size:22px;flex-shrink:0;}
+.t-title{font-size:13px;font-weight:700;}
+.t-body{font-size:12px;color:var(--muted);margin-top:2px;}
+</style>
+</head>
+<body>
+<div id="phone">
+
+  <!-- Notch -->
+  <div id="notch">
+    <div class="notch-dot"></div>
+    <div class="notch-cam"></div>
+    <div class="notch-dot"></div>
+  </div>
+
+  <!-- Status bar -->
+  <div id="statusbar">
+    <span id="sb-time" style="font-size:13px;font-weight:600;">00:00</span>
+    <div class="sb-right">
+      <span class="sb-wifi">▲▲▲</span>
+      <div class="sb-bat"><div class="sb-bat-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- ── LOCK SCREEN ── -->
+  <div class="screen" id="lock" onclick="unlockPhone()">
+    <div class="lock-time" id="lock-clock">00:00</div>
+    <div class="lock-date" id="lock-date">Mardi 29 Avril</div>
+
+    <div class="lock-notif">
+      <div class="ln-icon">🔔</div>
+      <div>
+        <div class="ln-app">NoxOS</div>
+        <div class="ln-text">Bienvenue sur NoxOS Mobile</div>
+      </div>
+    </div>
+
+    <div class="lock-hint">
+      <div class="swipe-arrow">↑</div>
+      <span>Toucher pour déverrouiller</span>
+    </div>
+  </div>
+
+  <!-- ── HOME SCREEN ── -->
+  <div class="screen hidden" id="home">
+    <div class="home-greeting">Bonsoir, <strong>Noam</strong> 👋</div>
+
+    <div class="app-grid">
+
+      <div class="app-item" onclick="showScreen('calc-screen')">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(139,124,248,.3),rgba(34,211,238,.2))">🧮</div>
+        <div class="ai-label">Calc</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(248,113,113,.25),rgba(251,191,36,.2))">📷</div>
+        <div class="ai-label">Photos</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(52,211,153,.2))">🌐</div>
+        <div class="ai-label">Web</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(52,211,153,.25),rgba(34,211,238,.15))">🎵</div>
+        <div class="ai-label">Musique</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(248,113,113,.15))">📅</div>
+        <div class="ai-label">Agenda</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(100,100,130,.3),rgba(60,60,90,.2))">🗂️</div>
+        <div class="ai-label">Fichiers</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(248,113,113,.2),rgba(139,124,248,.15))">
+          ✉️
+          <div class="ai-badge">3</div>
+        </div>
+        <div class="ai-label">Mail</div>
+      </div>
+
+      <div class="app-item" onclick="fakeApp()">
+        <div class="ai-wrap" style="background:linear-gradient(135deg,rgba(60,60,90,.3),rgba(80,80,120,.2))">⚙️</div>
+        <div class="ai-label">Réglages</div>
+      </div>
+
+    </div>
+
+    <!-- Dock -->
+    <div id="dock">
+      <div class="dock-item" style="background:linear-gradient(135deg,rgba(139,124,248,.3),rgba(34,211,238,.2))" onclick="showScreen('calc-screen')">🧮</div>
+      <div class="dock-item" style="background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(52,211,153,.2))" onclick="fakeApp()">📞</div>
+      <div class="dock-item" style="background:linear-gradient(135deg,rgba(248,113,113,.2),rgba(139,124,248,.15))" onclick="fakeApp()">✉️</div>
+      <div class="dock-item" style="background:linear-gradient(135deg,rgba(251,191,36,.2),rgba(248,113,113,.15))" onclick="fakeApp()">🌐</div>
+    </div>
+  </div>
+
+  <!-- ── CALCULATOR SCREEN ── -->
+  <div class="screen hidden" id="calc-screen">
+    <div class="app-topbar">
+      <div class="back-btn" onclick="showScreen('home')">←</div>
+      <div class="app-topbar-title">Calculatrice</div>
+    </div>
+
+    <div class="calc-display">
+      <div class="calc-hist" id="c-hist"></div>
+      <div class="calc-num" id="c-disp">0</div>
+    </div>
+
+    <div class="calc-keys">
+      <button class="ck fn" onclick="ca('clear')">AC</button>
+      <button class="ck fn" onclick="ca('sign')">+/−</button>
+      <button class="ck fn" onclick="ca('pct')">%</button>
+      <button class="ck op" onclick="ca('÷')">÷</button>
+
+      <button class="ck" onclick="ca('7')">7</button>
+      <button class="ck" onclick="ca('8')">8</button>
+      <button class="ck" onclick="ca('9')">9</button>
+      <button class="ck op" onclick="ca('×')">×</button>
+
+      <button class="ck" onclick="ca('4')">4</button>
+      <button class="ck" onclick="ca('5')">5</button>
+      <button class="ck" onclick="ca('6')">6</button>
+      <button class="ck op" onclick="ca('−')">−</button>
+
+      <button class="ck" onclick="ca('1')">1</button>
+      <button class="ck" onclick="ca('2')">2</button>
+      <button class="ck" onclick="ca('3')">3</button>
+      <button class="ck op" onclick="ca('+')">+</button>
+
+      <button class="ck" style="grid-column:span 2" onclick="ca('0')">0</button>
+      <button class="ck" onclick="ca('.')">.</button>
+      <button class="ck eq" id="eq-btn"
+        onmousedown="holdStart()"  onmouseup="holdEnd()"  onmouseleave="holdEnd()"
+        ontouchstart="holdStart(event)" ontouchend="holdEnd(event)" ontouchcancel="holdEnd()"
+        onclick="ca('=')">
+        <div class="hring">
+          <svg viewBox="0 0 100 100" style="position:absolute;inset:0;">
+            <circle cx="50" cy="50" r="44" id="hold-c"/>
+          </svg>
+        </div>
+        =
+      </button>
+    </div>
+  </div>
+
+  <!-- ── SECRET MESSENGER ── -->
+  <div class="screen hidden" id="msg-screen">
+    <div class="msg-topbar">
+      <div class="back-btn" onclick="showScreen('home')">←</div>
+      <div class="msg-av">👤</div>
+      <div class="msg-av-info">
+        <div class="mname">Contact Privé</div>
+        <div class="mstatus">● En ligne</div>
+      </div>
+      <div class="msg-enc">🔐 E2E</div>
+    </div>
+
+    <div class="msg-list" id="ml"></div>
+    <div class="typing" id="typ"><span></span><span></span><span></span></div>
+
+    <div class="msg-bar">
+      <input class="msg-in" id="m-in" placeholder="Message chiffré…"
+        onkeydown="if(event.key==='Enter')sendM()">
+      <button class="msg-snd" onclick="sendM()">↑</button>
+    </div>
+  </div>
+
+  <!-- Unlock anim -->
+  <div id="unlock">
+    <div class="ul-icon">🔓</div>
+    <div class="ul-txt">Accès Autorisé</div>
+    <div class="ul-bar"><div class="ul-prog" id="ul-p"></div></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast">
+    <div class="t-icon" id="t-icon">💬</div>
+    <div>
+      <div class="t-title" id="t-title">NoxOS</div>
+      <div class="t-body" id="t-body">Message</div>
+    </div>
+  </div>
+
+</div><!-- end phone -->
+
+<script>
+// ── CLOCK ──
+function tick(){
+  const n=new Date();
+  const t=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  document.getElementById('sb-time').textContent=t;
+  document.getElementById('lock-clock').textContent=t;
+  const D=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const M=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('lock-date').textContent=D[n.getDay()]+' '+n.getDate()+' '+M[n.getMonth()];
+}
+tick(); setInterval(tick,1000);
+
+// ── SCREENS ──
+let cur='lock';
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  cur=id;
+  if(id==='msg-screen') initMsg();
+}
+
+function unlockPhone(){
+  showScreen('home');
+}
+function fakeApp(){
+  toast('🚧','Application','Bientôt disponible !');
+}
+
+// ── CALCULATOR ──
+const CODE='454548';
+let cs={cur:'0',prev:'',op:null,wait:false,hist:'',seq:''};
+
+function ca(v){
+  if('0123456789'.includes(v)){
+    cs.seq=(cs.seq+v).slice(-6);
+    if(cs.wait){cs.cur=v;cs.wait=false;}
+    else{cs.cur=cs.cur==='0'?v:(cs.cur.length<12?cs.cur+v:cs.cur);}
+  } else if(v==='.'){
+    if(!cs.cur.includes('.'))cs.cur+='.';
+    cs.seq='';
+  } else if(v==='clear'){
+    cs={cur:'0',prev:'',op:null,wait:false,hist:'',seq:''};
+  } else if(v==='sign'){
+    cs.cur=String(-parseFloat(cs.cur));cs.seq='';
+  } else if(v==='pct'){
+    cs.cur=String(parseFloat(cs.cur)/100);cs.seq='';
+  } else if(['+','−','×','÷'].includes(v)){
+    cs.seq='';
+    if(cs.op&&!cs.wait)doCalc();
+    cs.prev=cs.cur;cs.op=v;cs.hist=cs.cur+' '+v;cs.wait=true;
+  } else if(v==='='){
+    cs.seq='';
+    doCalc();cs.op=null;cs.wait=true;
+  }
+  render();
+}
+
+function doCalc(){
+  if(!cs.op)return;
+  const a=parseFloat(cs.prev),b=parseFloat(cs.cur);
+  let r;
+  if(cs.op==='+')r=a+b;
+  else if(cs.op==='−')r=a-b;
+  else if(cs.op==='×')r=a*b;
+  else if(cs.op==='÷')r=b?a/b:'Err';
+  cs.hist=cs.prev+' '+cs.op+' '+cs.cur+' =';
+  cs.cur=String(r);cs.prev='';
+}
+
+function render(){
+  const d=document.getElementById('c-disp');
+  const len=cs.cur.length;
+  d.style.fontSize=len>10?'32px':len>7?'46px':'64px';
+  const n=parseFloat(cs.cur);
+  d.textContent=isNaN(n)?cs.cur:
+    (Number.isInteger(n)&&len<=12&&!cs.cur.includes('.')
+      ?n.toLocaleString('fr-FR')
+      :n.toLocaleString('fr-FR',{maximumFractionDigits:8}));
+  document.getElementById('c-hist').textContent=cs.hist;
+}
+
+// ── HOLD ON = ──
+let htimer=null,holding=false;
+
+function holdStart(e){
+  if(e)e.preventDefault();
+  if(cs.seq!==CODE)return;
+  const btn=document.getElementById('eq-btn');
+  const c=document.getElementById('hold-c');
+  holding=true;
+  btn.classList.add('holding');
+  c.style.transition='stroke-dashoffset 1.5s linear';
+  c.style.strokeDashoffset='0';
+  htimer=setTimeout(()=>{if(holding)easterEgg();},1500);
+}
+
+function holdEnd(e){
+  if(e)e.preventDefault();
+  holding=false;
+  const btn=document.getElementById('eq-btn');
+  const c=document.getElementById('hold-c');
+  btn.classList.remove('holding');
+  c.style.transition='stroke-dashoffset .25s ease';
+  c.style.strokeDashoffset='276';
+  if(htimer){clearTimeout(htimer);htimer=null;}
+}
+
+function easterEgg(){
+  holdEnd();
+  const ov=document.getElementById('unlock');
+  const p=document.getElementById('ul-p');
+  ov.classList.add('show');
+  setTimeout(()=>p.style.width='100%',50);
+  setTimeout(()=>{
+    ov.classList.remove('show');
+    p.style.width='0%';
+    showScreen('msg-screen');
+    toast('🔓','Messagerie Privée','Canal chiffré activé');
+  },1900);
+}
+
+// ── MESSENGER ──
+const REPLIES=[
+  "Salut ! T'as trouvé le code 😏",
+  "Impressionnant… je savais que tu le trouverais.",
+  "Ici on peut parler en privé, personne ne peut lire ça 👀",
+  "Chiffrement E2E activé, t'inquiète.",
+  "T'as mis combien de temps pour trouver le 454548 ?",
+  "C'est quoi ton prochain projet mystérieux ?",
+  "Haha le meilleur easter egg ever 🤫",
+  "Je réponds toujours ici, 24/7."
+];
+
+let msgs=[],rIdx=0,inited=false;
+
+function initMsg(){
+  if(inited)return;
+  inited=true;
+  try{const s=localStorage.getItem('nox_m');if(s){msgs=JSON.parse(s);renderMsgs();return;}}catch(e){}
+  setTimeout(()=>{
+    addB('recv','🔒 Canal sécurisé établi. Bienvenue.');
+    setTimeout(()=>addB('recv','Seuls ceux qui connaissent le code arrivent ici. 😉'),900);
+  },500);
+}
+
+function renderMsgs(){
+  const ml=document.getElementById('ml');
+  ml.innerHTML='';
+  msgs.forEach(m=>{
+    const el=mkB(m.s,m.t,m.ts);
+    el.style.animation='none';
+    ml.appendChild(el);
+  });
+  ml.scrollTop=ml.scrollHeight;
+}
+
+function mkB(side,text,ts){
+  const d=document.createElement('div');
+  d.className='bubble '+side;
+  d.innerHTML=`<div>${esc(text)}</div><div class="btime">${ts}</div>`;
+  return d;
+}
+
+function addB(side,text){
+  const ml=document.getElementById('ml');
+  const ts=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const el=mkB(side,text,ts);
+  ml.appendChild(el);
+  ml.scrollTop=ml.scrollHeight;
+  msgs.push({s:side,t:text,ts});
+  try{localStorage.setItem('nox_m',JSON.stringify(msgs));}catch(e){}
+}
+
+function sendM(){
+  const i=document.getElementById('m-in');
+  const v=i.value.trim();
+  if(!v)return;
+  i.value='';
+  addB('sent',v);
+  const typ=document.getElementById('typ');
+  setTimeout(()=>{typ.classList.add('show');document.getElementById('ml').scrollTop=9999;},350);
+  setTimeout(()=>{
+    typ.classList.remove('show');
+    addB('recv',REPLIES[rIdx%REPLIES.length]);
+    rIdx++;
+  },1600+Math.random()*700);
+}
+
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ── TOAST ──
+let tt=null;
+function toast(icon,title,body){
+  document.getElementById('t-icon').textContent=icon;
+  document.getElementById('t-title').textContent=title;
+  document.getElementById('t-body').textContent=body;
+  const el=document.getElementById('toast');
+  el.classList.add('show');
+  if(tt)clearTimeout(tt);
+  tt=setTimeout(()=>el.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
